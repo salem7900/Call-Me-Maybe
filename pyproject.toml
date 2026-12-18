@@ -8,11 +8,13 @@ authors = [
 ]
 requires-python = ">=3.10"
 dependencies = [
+    "llm_sdk",
     "numpy>=1.26.4",
     "pydantic>=2.14.4",
     "torch>=2.0.0",
     "transformers>=4.40.0",
     "huggingface-hub>=0.20.0",
+    "accelerate>=1.15.0",
 ]
 
 [project.scripts]
