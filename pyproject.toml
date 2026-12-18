@@ -6,10 +6,9 @@ readme = "README.md"
 authors = [
     { name = "sabdalla" }
 ]
-requires-python = ">=3.12"
+requires-python = ">=3.10"
 dependencies = [
-    "llm-sdk",
-    "numpy>=2.5.5",
+    "numpy>=1.26.4",
     "pydantic>=2.14.4",
     "torch>=2.0.0",
     "transformers>=4.40.0",
