@@ -1,0 +1,46 @@
+import numpy as np
+
+
+NUMBER_CHARS = set("0123456789.-")
+NUMBERS = set("0123456789")
+TERMS = set(",}")
+
+
+def allowed_number_ids(texts: list[str], special_start: int) -> list[int]:
+    """Return ids of tokens made only of digit, '.' or '-' characters."""
+    allowed: list[int] = []
+    for token_id, text in enumerate(texts):
+        if token_id >= special_start:
+            continue
+        if text != "" and all(c in NUMBER_CHARS for c in text):
+            allowed.append(token_id)
+    return allowed
+
+
+def allowed_for_number(text_so_far: str) -> set[str]:
+    """Return the characters allowed after the number written so far."""
+    t = text_so_far
+    chars = set(NUMBERS)
+    if t == "":
+        chars.add("-")
+        return chars
+    if t == "-":
+        return chars
+    if t[-1] == ".":
+        return chars
+    chars.update(TERMS)
+    if "." not in t:
+        chars.add(".")
+    return chars
+
+
+def number_mask(
+    text_so_far: str,
+    char_to_id: dict[str, int],
+    size: int,
+) -> np.ndarray:
+    """Build a logits mask allowing only valid next number characters."""
+    mask = np.full(size, -np.inf)
+    for c in allowed_for_number(text_so_far):
+        mask[char_to_id[c]] = 0
+    return mask
