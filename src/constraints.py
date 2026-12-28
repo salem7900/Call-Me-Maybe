@@ -1,6 +1,5 @@
 import numpy as np
 
-
 NUMBER_CHARS = set("0123456789.-")
 NUMBERS = set("0123456789")
 TERMS = set(",}")
@@ -43,4 +42,23 @@ def number_mask(
     mask = np.full(size, -np.inf)
     for c in allowed_for_number(text_so_far):
         mask[char_to_id[c]] = 0
+    return mask
+
+
+def string_mask(
+    texts: list[str],
+    special_start: int,
+    size: int,
+) -> np.ndarray:
+    """Build the fixed mask used while generating a JSON string."""
+    mask = np.full(size, -np.inf)
+    for token_id in range(special_start):
+        text = texts[token_id]
+        if text == "":
+            continue
+        if text == '"':
+            mask[token_id] = 0
+        elif all(c.isprintable() and c not in '"\\\ufffd' for c in text):
+            # c not in '"\\\ufffd' controlla che c non sia " \\ o ``)
+            mask[token_id] = 0
     return mask

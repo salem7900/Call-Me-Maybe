@@ -44,3 +44,11 @@ explicit = true
 [tool.uv.sources]
 torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
 llm-sdk = { workspace = true }
+
+[tool.mypy]
+mypy_path = "llm_sdk"
+exclude = [
+    "^llm_sdk/",
+    "^scratch/",
+    "^\\.venv/",
+]
