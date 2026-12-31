@@ -62,3 +62,33 @@ def string_mask(
             # c not in '"\\\ufffd' controlla che c non sia " \\ o ``)
             mask[token_id] = 0
     return mask
+
+
+def name_candidates(
+    texts: list[str],
+    names: list[str],
+    special_start: int,
+) -> list[int]:
+    """Return ids of tokens whose text appears inside some function name."""
+    return [
+        i
+        for i in range(special_start)
+        if texts[i] != "" and any(texts[i] in n for n in names)
+    ]
+
+
+def allowed_name_ids(
+    text: str,
+    names: list[str],
+    texts: list[str],
+    candidates: list[int],
+    quote_id: int,
+) -> list[int]:
+    """Return ids allowed after the function name written so far."""
+    allowed = [
+        i for i in candidates
+        if any(n.startswith(text + texts[i]) for n in names)
+    ]
+    if text in names:
+        allowed.append(quote_id)
+    return allowed

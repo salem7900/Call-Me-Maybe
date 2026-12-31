@@ -2,7 +2,7 @@ import numpy as np
 
 from llm_sdk import Small_LLM_Model
 
-from .constraints import TERMS, number_mask
+from .constraints import TERMS, number_mask, allowed_name_ids
 
 
 def _to_float(text: str) -> float:
@@ -78,9 +78,9 @@ def generate_string(
         model: The LLM used to compute the logits.
         ids: Token ids of the current context (prompt plus the fixed JSON
             prefix, e.g. '{"s": '). The list is copied, not modified.
-        texts (_type_): Maps each token id to its text.
-        mask (_type_): Mask with all the allowed tokens for a string.
-        quote_id (_type_): Token id of the closing quote '"'.
+        texts: Maps each token id to its text.
+        mask: Mask with all the allowed tokens for a string.
+        quote_id: Token id of the closing quote '"'.
         max_tokens (int, optional): Max number of tokens to generate.
         Defaults to 100.
 
@@ -98,4 +98,40 @@ def generate_string(
             break
         text += texts[next_id]
         ids.append(next_id)
+    return text, ids
+
+
+def generate_function_name(
+    model: Small_LLM_Model,
+    ids: list[int],
+    texts: list[str],
+    names: list[str],
+    candidates: list[int],
+    quote_id: int,
+    size: int,
+) -> tuple[str, list[int]]:
+    """Generate a valid function name token by token using dynamic masking.
+
+     At each step, only tokens that keep the generated prefix consistent with
+    at least one allowed function name (or close the string if a complete
+    name has been formed) are permitted. Generation stops when the model
+    picks the closing quote.
+    """
+    text = ""
+    ids = list(ids)
+    max_steps = max(len(n) for n in names) + 1
+    for _ in range(max_steps):
+        allowed = allowed_name_ids(text, names, texts, candidates, quote_id)
+        mask = np.full(size, -np.inf)
+        mask[allowed] = 0
+        logits = np.array(model.get_logits_from_input_ids(ids))
+        if not allowed:
+            raise ValueError(f"no valid token after {text!r}")
+        next_id = int(np.argmax(logits + mask))
+        if next_id == quote_id:
+            break
+        text += texts[next_id]
+        ids.append(next_id)
+    else:
+        raise ValueError("function name did not terminate")
     return text, ids
